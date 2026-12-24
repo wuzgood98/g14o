@@ -7,7 +7,6 @@ import {
   AISearchTrigger,
 } from "@/components/ai/search";
 import { cn } from "@/lib/cn";
-import { env } from "@/lib/env";
 import { baseOptions } from "@/lib/layout.shared";
 import { siteConfig } from "@/lib/site-config";
 import { source } from "@/lib/source";
@@ -19,7 +18,7 @@ export default function Layout({ children }: LayoutProps<"/[...slug]">) {
       githubUrl={siteConfig.githubUrl}
       tree={source.getPageTree()}
     >
-      {env.ENABLE_AI_CHAT && (
+      {process.env.ENABLE_AI_CHAT === "true" && (
         <AISearch>
           <AISearchPanel />
           <AISearchTrigger
