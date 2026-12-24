@@ -15,15 +15,11 @@ export const env = createEnv({
       })
       .optional(),
   },
-  client: {
-    NEXT_PUBLIC_APP_URL: z.url(),
-  },
   runtimeEnvStrict: {
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
     OPENROUTER_MODEL: process.env.OPENROUTER_MODEL,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     ENABLE_AI_CHAT: process.env.ENABLE_AI_CHAT,
     REDIS_URL: process.env.REDIS_URL,
   },

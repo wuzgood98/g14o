@@ -9,3 +9,4 @@ allowBuilds:
   msw: false
   better-sqlite3: true
   esbuild: true
+  workerd: false

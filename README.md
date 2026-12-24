@@ -76,8 +76,10 @@ pnpm demo:cache:build # cache-demo production build
 pnpm demo:env         # env-demo dev server (port 3001)
 pnpm demo:env:build   # env-demo production build
 pnpm docs            # docs dev server (port 3003)
-pnpm docs:build      # docs production build
+pnpm docs:build      # docs production build, for Cloudflare
 ```
+
+Merging to `main` puts the docs site live on Cloudflare. `next build` saves every page as a file, and a small Worker (`apps/docs/cloudflare`) handles the assistant, Markdown pages and old addresses. To deploy by hand, run `pnpm docs:build`, then `pnpm --filter docs run deploy`. Settings are in `apps/docs/cloudflare.config.ts`; the secrets are stored on Cloudflare.
 
 See [apps/cache-demo/README.md](apps/cache-demo/README.md) for verifying cache behavior during `next build` and at runtime.
 

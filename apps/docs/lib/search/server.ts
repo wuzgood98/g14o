@@ -10,6 +10,6 @@ export function searchDocs(query: string, limit = 10): Promise<SortedResult[]> {
   return searchApi.search(query, { limit });
 }
 
-export function handleSearch(request: Request) {
-  return searchApi.GET(request);
+export function exportSearchIndex() {
+  return searchApi.staticGET();
 }

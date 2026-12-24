@@ -22,3 +22,6 @@ yarn-error.log*
 
 # typescript
 next-env.d.ts
+
+# cloudflare build
+/.cloudflare/
