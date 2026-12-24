@@ -1,11 +1,13 @@
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { convertToModelMessages, stepCountIs, streamText, tool } from "ai";
+import type { SortedResult } from "fumadocs-core/search";
 import { z } from "zod";
 import type { ChatUIMessage, SearchTool } from "@/components/ai/search";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { withRateLimit } from "@/lib/ratelimit";
-import { searchDocs } from "@/lib/search/server";
+
+type SearchDocs = (query: string, limit: number) => Promise<SortedResult[]>;
 
 const openrouter = createOpenRouter({
   apiKey: env.OPENROUTER_API_KEY,
@@ -46,62 +48,69 @@ const systemPrompt = `
   - You must always end your turn with a text response to the user, even if you've used several search steps. Never end your turn on a tool call alone — if you're running low on steps, answer with what you've already found rather than searching again.
 `;
 
-export const POST = withRateLimit(
-  async (req) => {
-    if (!env.ENABLE_AI_CHAT) {
-      logger.warn("AI chat is disabled");
-      return Response.json({ error: "AI chat is disabled" }, { status: 403 });
-    }
+/** Answers the assistant's questions, looking pages up with `searchDocs`. */
+export function createChatHandler(searchDocs: SearchDocs) {
+  const searchTool = createSearchTool(searchDocs);
 
-    const reqJson = await req.json();
+  return withRateLimit(
+    async (req) => {
+      if (!env.ENABLE_AI_CHAT) {
+        logger.warn("AI chat is disabled");
+        return Response.json({ error: "AI chat is disabled" }, { status: 403 });
+      }
 
-    const result = streamText({
-      model: chatModel,
-      maxOutputTokens: 2048,
-      system: systemPrompt,
-      stopWhen: stepCountIs(8),
-      tools: {
-        searchDocs: searchTool,
-      },
-      messages: await convertToModelMessages<ChatUIMessage>(
-        reqJson.messages ?? [],
-        {
-          convertDataPart(part) {
-            if (part.type === "data-client") {
-              return {
-                type: "text",
-                text: `[Client Context: ${JSON.stringify(part.data)}]`,
-              };
-            }
-          },
-          ignoreIncompleteToolCalls: true,
-        }
-      ),
-    });
+      const reqJson = await req.json();
 
-    return result.toUIMessageStreamResponse();
-  },
-  { tier: "moderate", prefix: "@ratelimit:docs-chat" }
-);
+      const result = streamText({
+        model: chatModel,
+        maxOutputTokens: 2048,
+        system: systemPrompt,
+        stopWhen: stepCountIs(8),
+        tools: {
+          searchDocs: searchTool,
+        },
+        messages: await convertToModelMessages<ChatUIMessage>(
+          reqJson.messages ?? [],
+          {
+            convertDataPart(part) {
+              if (part.type === "data-client") {
+                return {
+                  type: "text",
+                  text: `[Client Context: ${JSON.stringify(part.data)}]`,
+                };
+              }
+            },
+            ignoreIncompleteToolCalls: true,
+          }
+        ),
+      });
 
-const searchTool = tool({
-  description:
-    "Search across all `@g14o/*` documentation for specific terms, keywords, or concepts. Returns matching page slugs and snippets. Always call this before answering any question about package behavior, APIs, configuration, or usage — do not rely on prior knowledge.",
-  inputSchema: z.object({
-    query: z
-      .string()
-      .describe(
-        "Search query - keywords or terms to find. For package-specific questions, include the package name as a literal token (e.g. '`@g14o/ratelimit` configure', '`@g14o/paystack-better-auth` setup'). For non-package-specific concepts, use the exact concept terms (e.g. 'rate limit', 'cache', 'environment variable validation')."
-      ),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .default(10)
-      .describe("Number of results to return. Max 100."),
-  }),
-  async execute({ query, limit }) {
-    return await searchDocs(query, limit);
-  },
-}) satisfies SearchTool;
+      return result.toUIMessageStreamResponse();
+    },
+    { tier: "moderate", prefix: "@ratelimit:docs-chat" }
+  );
+}
+
+function createSearchTool(searchDocs: SearchDocs) {
+  return tool({
+    description:
+      "Search across all `@g14o/*` documentation for specific terms, keywords, or concepts. Returns matching page slugs and snippets. Always call this before answering any question about package behavior, APIs, configuration, or usage — do not rely on prior knowledge.",
+    inputSchema: z.object({
+      query: z
+        .string()
+        .describe(
+          "Search query - keywords or terms to find. For package-specific questions, include the package name as a literal token (e.g. '`@g14o/ratelimit` configure', '`@g14o/paystack-better-auth` setup'). For non-package-specific concepts, use the exact concept terms (e.g. 'rate limit', 'cache', 'environment variable validation')."
+        ),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(100)
+        .default(10)
+        .describe("Number of results to return. Max 100."),
+    }),
+    async execute({ query, limit }) {
+      return await searchDocs(query, limit);
+    },
+  }) satisfies SearchTool;
+}

@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getBaseUrl } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site-config";
 import { source } from "@/lib/source";
 
 export const revalidate = false;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = getBaseUrl();
+  const base = siteConfig.baseUrl;
   const url = (path: string) => new URL(path, base).toString();
 
   const pages = source.getPages().map((page) => ({

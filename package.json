@@ -46,7 +46,7 @@
     "demo:events-start": "pnpm --filter events-start-demo dev",
     "docs": "pnpm --filter docs dev",
     "docs:dev": "pnpm run --filter docs dev",
-    "docs:build": "pnpm --filter docs build",
+    "docs:build": "pnpm exec turbo build --filter=docs",
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm install",
     "release:publish:env": "pnpm --filter @g14o/env-core publish --access public --no-git-checks",

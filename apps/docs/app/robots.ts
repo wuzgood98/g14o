@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getBaseUrl } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site-config";
 
 export const revalidate = false;
 
 export default function robots(): MetadataRoute.Robots {
-  const base = getBaseUrl();
+  const base = siteConfig.baseUrl;
   return {
     rules: {
       allow: "/",

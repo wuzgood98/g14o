@@ -8,7 +8,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "outputs": [".next/**", "!.next/cache/**", ".cloudflare/**", "dist/**"],
       "passThroughEnv": [
         "DATABASE_URL",
         "SQLITE_DATABASE_PATH",

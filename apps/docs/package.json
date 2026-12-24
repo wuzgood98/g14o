@@ -5,8 +5,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3003",
-    "build": "next build",
-    "start": "next start -p 3003",
+    "build": "next build && vite build",
+    "start": "vite preview --port 3003",
+    "deploy": "cf deploy --prebuilt",
     "typecheck": "next typegen && fumadocs-mdx && tsc --noEmit",
     "postinstall": "fumadocs-mdx"
   },
@@ -24,7 +25,6 @@
     "@radix-ui/react-presence": "^1.1.6",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
-    "@vercel/analytics": "^2.0.1",
     "ai": "^6.0.206",
     "beautiful-mermaid": "^1.1.3",
     "class-variance-authority": "^0.7.1",
@@ -47,6 +47,8 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.2",
+    "@orama/orama": "^3.1.18",
     "@tailwindcss/postcss": "^4.3.1",
     "@types/hast": "^3.0.4",
     "@types/mdx": "^2.0.14",
@@ -54,8 +56,10 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@workspace/typescript-config": "workspace:*",
+    "cf": "1.3.0",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "^8.2.0"
   }
 }
